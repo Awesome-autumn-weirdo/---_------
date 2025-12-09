@@ -133,25 +133,30 @@ class DetectorApp:
     # ---------------- Drawing results ----------------
     def draw_results(self, img_rgb, result):
         img = img_rgb.copy()
+        boxes = result.boxes
 
-        if result.boxes is not None:
-            xyxy = result.boxes.xyxy.cpu().numpy()
-            conf = result.boxes.conf.cpu().numpy()
-            cls = result.boxes.cls.cpu().numpy()
+        if boxes is not None and len(boxes) > 0:
+            xyxy = boxes.xyxy.cpu().numpy()  # [[x1,y1,x2,y2], ...]
+            conf = boxes.conf.cpu().numpy()  # [0.9, ...]
+            cls = boxes.cls.cpu().numpy()    # [0,1,...]
 
             for box, cf, cl in zip(xyxy, conf, cls):
                 x1, y1, x2, y2 = box.astype(int)
                 label = f"{self.backend.model.names[int(cl)]} {cf:.2f}"
 
+                # Рисуем прямоугольник
                 cv2.rectangle(img, (x1, y1), (x2, y2), (255, 100, 0), 2)
-                cv2.putText(img, label, (x1, y1 - 5),
+                # Подпись
+                cv2.putText(img, label, (x1, max(y1 - 5, 0)),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6,
                             (255, 100, 0), 2)
 
+        # FPS
         cv2.putText(img, f"FPS: {self.fps:.1f}", (10, 25),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
 
         return img
+
 
     # ---------------- Display image ----------------
     def show_image(self, img_rgb):
