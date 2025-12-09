@@ -1,0 +1,9 @@
+# data.yaml для YOLOv8
+train: C:\Users\vfvjx\Desktop\new_dataset\train\images
+val:   C:\Users\vfvjx\Desktop\new_dataset\val\images
+
+# количество классов
+nc: 2
+
+# имена классов
+names: ['Game-Controller','Headphone']
